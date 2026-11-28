@@ -10,8 +10,8 @@
 
 <div>
     <h1> @obs.Username's observation </h1>
-    <div style="display: flex;">
-        <div style="flex: 80%;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+        <div style="flex: 85%;">
             <ul id="observation" class="observations">
                 <li>
                     <p>
@@ -48,11 +48,12 @@
             </div>
             @if (User.Identity.IsAuthenticated)
             {
-                <div style="flex: 20%;">
+                <div style="flex: 15;">
                     <form method="post" asp-page-handler="UpvoteObservation" asp-route-id="@obs.Id">
 
-                        <button type="submit" style="font-weight: @(Model.HasUpvoted[obs.Id] ? "bold" : "normal")">
-                            Upvote
+                        <button type="submit"
+                                style="font-weight: @(Model.HasUpvoted[obs.Id] ? "bold" : "normal"); border-radius: 10px;">
+                            @(Model.HasUpvoted[obs.Id] ? "Upvoted" : "Upvote") (@Model.Upvotes[obs.Id])
                         </button>
 
                     </form>
@@ -107,8 +108,8 @@
         <ul id="proposalList" class="observations">
             @foreach (var pro in Model.Proposals)
             {
-                <div style="display: flex;">
-                    <div style="flex: 80%;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="flex: 85%;">
                         <li>
                             <p>
                                 <strong>
@@ -122,12 +123,13 @@
                     </div>
                     @if (User.Identity.IsAuthenticated)
                     {
-                        <div style="flex: 20%;">
+                        <div style="flex: 15;">
                             <form method="post" asp-page-handler="UpvoteProposal" asp-route-id="@obs.Id"
                                   asp-route-proposalId="@pro.Id">
 
-                                <button type="submit" style="font-weight: @(Model.HasUpvoted[pro.Id] ? "bold" : "normal")">
-                                    Upvote
+                                <button type="submit"
+                                        style="font-weight: @(Model.HasUpvoted[pro.Id] ? "bold" : "normal"); border-radius: 10px;">
+                                    @(Model.HasUpvoted[pro.Id] ? "Upvoted" : "Upvote") (@Model.Upvotes[pro.Id])
                                 </button>
 
                             </form>

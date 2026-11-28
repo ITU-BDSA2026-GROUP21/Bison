@@ -21,6 +21,7 @@ public class ObservationModel : PageModel
     public List<ReadProposalDTO> Proposals { get; set; } = new();
 
     public Dictionary<int, bool> HasUpvoted { get; set; } = new();
+    public Dictionary<int, int> Upvotes { get; set; } = new();
 
     public ObservationModel(UserManager<Author> userManager, IObservationService observationService, ITaxonFilterService taxonFilterService)
     {
@@ -43,10 +44,15 @@ public class ObservationModel : PageModel
         Author author = await _userManager.GetUserAsync(User);
         bool observationVote = author != null && await _observationService.HasAuthorUpvotedObservation(author, Observation.Id);
         HasUpvoted.Add(Observation.Id, observationVote);
+        int observationUpvotes = await _observationService.GetObservationUpvotes(Observation.Id);
+        Upvotes.Add(Observation.Id, observationUpvotes);
         foreach (var pro in Proposals)
         {
             bool proposalVote = author != null && await _observationService.HasAuthorUpvotedProposal(author, pro.Id);
             HasUpvoted.Add(pro.Id, proposalVote);
+
+            int proposalUpvote = await _observationService.GetProposalUpvotes(pro.Id);
+            Upvotes.Add(pro.Id, proposalUpvote);
         }
         return Page();
     }
