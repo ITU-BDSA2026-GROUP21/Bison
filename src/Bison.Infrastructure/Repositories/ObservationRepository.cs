@@ -15,6 +15,7 @@ public class ObservationRepository : IObservationRepository
     {
         var query = _dbContext.Observations.Include(o => o.Author)
                                            .Include(o => o.Taxon)
+                                           .Include(o => o.UpVoters)
                                            .Where(o => o.PostId == id);
 
         var result = await query.FirstOrDefaultAsync();
