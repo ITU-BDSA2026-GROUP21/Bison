@@ -12,12 +12,16 @@ public class ObservationModel : PageModel
     public string? SelectedDwcTaxonId { get; set; }
     public List<TaxonDropdownOption> TaxonDropdownOptions { get; set; } = new();
     private readonly UserManager<Author> _userManager;
+    public MostUpvotedTaxonDTO MostUpvoted;
 
     public ReadObservationDTO? Observation { get; set; }
 
     public List<ReadCommentDTO> Comments { get; set; } = new();
 
     public List<ReadProposalDTO> Proposals { get; set; } = new();
+
+    public Dictionary<int, bool> HasUpvoted { get; set; } = new();
+    public Dictionary<int, int> Upvotes { get; set; } = new();
 
     public ObservationModel(UserManager<Author> userManager, IObservationService observationService, ITaxonFilterService taxonFilterService)
     {
@@ -36,6 +40,20 @@ public class ObservationModel : PageModel
         Comments = await _observationService.GetComments(id, page);
         Proposals = await _observationService.GetProposals(id, page);
         TaxonDropdownOptions = await _taxonFilterService.GetTaxonDropdownOptions();
+        MostUpvoted = await _observationService.GetPostWithMaxUpvotes(id);
+        Author author = await _userManager.GetUserAsync(User);
+        bool observationVote = author != null && await _observationService.HasAuthorUpvotedObservation(author, Observation.Id);
+        HasUpvoted.Add(Observation.Id, observationVote);
+        int observationUpvotes = await _observationService.GetObservationUpvotes(Observation.Id);
+        Upvotes.Add(Observation.Id, observationUpvotes);
+        foreach (var pro in Proposals)
+        {
+            bool proposalVote = author != null && await _observationService.HasAuthorUpvotedProposal(author, pro.Id);
+            HasUpvoted.Add(pro.Id, proposalVote);
+
+            int proposalUpvote = await _observationService.GetProposalUpvotes(pro.Id);
+            Upvotes.Add(pro.Id, proposalUpvote);
+        }
         return Page();
     }
 
@@ -77,12 +95,19 @@ public class ObservationModel : PageModel
         return RedirectToPage(new { id });
     }
 
+    //BUG/TODO: When posting a proposal without a taxon foreign key exception 
     async public Task<IActionResult> OnPostPostProposal(int id)
     {
         if (!ModelState.IsValid)
         {
             TaxonDropdownOptions = await _taxonFilterService.GetTaxonDropdownOptions();
             return RedirectToPage(new { id });
+        }
+
+        //Maybe not necessary
+        if (id == null)
+        {
+            ModelState.AddModelError("Input.TaxonId", "Choose a taxon for your proposal.");
         }
 
         if (id == null)
@@ -106,6 +131,42 @@ public class ObservationModel : PageModel
         return RedirectToPage(new { id });
     }
 
+    async public Task<IActionResult> OnPostUpvoteObservationAsync(int id)
+    {
+        Author? author = await _userManager.GetUserAsync(User);
 
+        bool hasUpvoted = await _observationService.HasAuthorUpvotedObservation(author, id);
+
+        if (hasUpvoted)
+        {
+            await _observationService.RemoveUpvoteFromObservation(author, id);
+        }
+        else
+        {
+            await _observationService.AddUpvoteToObservation(author, id);
+        }
+
+        TaxonDropdownOptions = await _taxonFilterService.GetTaxonDropdownOptions();
+        return RedirectToPage(new { id });
+    }
+
+    async public Task<IActionResult> OnPostUpvoteProposalAsync(int id, int proposalId)
+    {
+        Author author = await _userManager.GetUserAsync(User);
+
+        bool hasUpvoted = await _observationService.HasAuthorUpvotedProposal(author, proposalId);
+
+        if (hasUpvoted)
+        {
+            await _observationService.RemoveUpvoteFromProposal(author, proposalId);
+        }
+        else
+        {
+            await _observationService.AddUpvoteToProposal(author, proposalId);
+        }
+
+        TaxonDropdownOptions = await _taxonFilterService.GetTaxonDropdownOptions();
+        return RedirectToPage(new { id });
+    }
 }
 

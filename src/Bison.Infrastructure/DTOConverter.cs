@@ -46,6 +46,7 @@ public static class DTOConverter
 
         ReadProposalDTO dto = new ReadProposalDTO
         {
+            Id = p.PostId,
             Username = p.Author.UserName,
             Text = p.Text,
             Timestamp = DateTimeToString(p.TimeStamp),
@@ -56,12 +57,27 @@ public static class DTOConverter
         return dto;
     }
 
-    public static AuthorDTO ToDTO(Author a)
+    public static MostUpvotedTaxonDTO ToUpvotedDTO(Observation o, int upvotes)
     {
-        AuthorDTO dto = new AuthorDTO
+        MostUpvotedTaxonDTO dto = new MostUpvotedTaxonDTO
         {
-            Username = a.UserName,
-            Email = a.Email
+            Username = o.Author.UserName,
+            Timestamp = DateTimeToString(o.TimeStamp),
+            TaxonName = o.Taxon.VernacularName,
+            Upvotes = upvotes
+        };
+
+        return dto;
+    }
+
+    public static MostUpvotedTaxonDTO ToUpvotedDTO(Proposal p, int upvotes)
+    {
+        MostUpvotedTaxonDTO dto = new MostUpvotedTaxonDTO
+        {
+            Username = p.Author.UserName,
+            Timestamp = DateTimeToString(p.TimeStamp),
+            TaxonName = p.Taxon.VernacularName,
+            Upvotes = upvotes
         };
 
         return dto;
