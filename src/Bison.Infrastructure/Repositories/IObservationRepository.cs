@@ -10,6 +10,7 @@ public interface IObservationRepository
     public Task<List<Proposal>> GetProposalsByObservationID(int observationId, int page);
     public Task<List<Proposal>> GetProposalsByAuthor(string author, int page);
     public Task DeleteFullByAuthor(string author);
+    public Task DeletePartialByAuthor(string author);
     public Task<List<Observation>> GetAllObservations();
     public Task<HashSet<Author>> GetObservationUpVotes(int observationId);
     public Task<HashSet<Author>> GetProposalUpVotes(int proposalId);

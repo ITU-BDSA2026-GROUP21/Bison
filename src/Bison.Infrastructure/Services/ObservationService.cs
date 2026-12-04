@@ -119,6 +119,18 @@ public class ObservationService : IObservationService
         }
     }
 
+    public async Task DeletePartialByAuthor(string author)
+    {
+        try
+        {
+            await _repository.DeletePartialByAuthor(author);
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
     public async Task<int> PostObservation(string text, Author author, string? taxonId, Stream? photo = null, string? license = null)
     {
         if (photo != null)

@@ -215,40 +215,76 @@ public class ObservationRepository : IObservationRepository
         //This can be done either by having a singular uninteractable user for all anonymous posts
         //Or by deleting the email of aythor, and changing the author username to something random like anon123456
         //Or make an anonymous user for every single observation/comment/proposal that author has made  
+
+        await ChangeAuthorOnDelete(author);
+
+        await DeleteAuthor(author);
     }
     public async Task DeleteFullByAuthor(string author)
     {
-        await DeleteAuthorComments(author);
-        await DeleteAuthorProposals(author);
-        await DeleteAuthorObservations(author);
+        await DeleteAuthorContent(author);
 
 
+        await DeleteAuthor(author);
         //Todo: Delete user email and name and stuff
 
         //Fix: Delete author comments and delete autor proposals dont work on other peoples observations
 
     }
 
-    public async Task DeleteAuthorComments(string author)
+    public async Task ChangeAuthorOnDelete(string author)
     {
-        var query = await _dbContext.Comments
-                                .Where(c => c.Observation.Author.UserName == author)
-                                .ExecuteDeleteAsync();
-    }
-    public async Task DeleteAuthorProposals(string author)
-    {
-        var query = await _dbContext.Proposals
-                            .Where(p => p.Observation.Author.UserName == author)
-                            .ExecuteDeleteAsync();
+        //get the default "Deleted User" user
+        //(Where could potentially be the reason for future errors)
+        var defaultDeletedUser = await _dbContext.Authors
+                                    .SingleAsync(c => c.UserName == "Deleted User");
+
+
+        // GetAuthorByID
+
+        var comments = await _dbContext.Comments
+                                .Where(c => c.Author.UserName == author)
+                                .ExecuteUpdateAsync(c => c.SetProperty(c => c.Author, defaultDeletedUser));
+
+        var obs = await _dbContext.Observations
+                            .Where(o => o.Author.UserName == author)
+                            .ExecuteUpdateAsync(o => o.SetProperty(o => o.Author, defaultDeletedUser));
+
+        var props = await _dbContext.Proposals
+                            .Where(p => p.Author.UserName == author)
+                            .ExecuteUpdateAsync(p => p.SetProperty(p => p.Author, defaultDeletedUser));
+
+        await _dbContext.SaveChangesAsync();
     }
 
-    //Delete author observations and all comments/proposals for those observations
-    public async Task DeleteAuthorObservations(string author)
+    public async Task DeleteAuthor(string author)
     {
+        await _dbContext.Authors
+                .Where(c => c.UserName == author)
+                .ExecuteDeleteAsync();
+
+        await _dbContext.SaveChangesAsync();
+    }
+
+
+    //Delete author observations and all comments/proposals for those observations
+    public async Task DeleteAuthorContent(string author)
+    {
+        //alternatively just delete posts, instead of deleting comments, proposals and observations
+        //just change around the order of operations here
+        var comments = await _dbContext.Comments
+                                .Where(c => c.Observation.Author.UserName == author)
+                                .ExecuteDeleteAsync();
+
+        var proposals = await _dbContext.Proposals
+                                .Where(p => p.Observation.Author.UserName == author)
+                                .ExecuteDeleteAsync();
+
+
         var ids = await _dbContext.Observations
-                        .Where(o => o.Author.UserName == author)
-                        .Select(o => o.PostId)
-                        .ToListAsync();
+                            .Where(o => o.Author.UserName == author)
+                            .Select(o => o.PostId)
+                            .ToListAsync();
 
         if (ids.Count == 0)
             return;
@@ -256,16 +292,15 @@ public class ObservationRepository : IObservationRepository
         await using var transaction = await _dbContext.Database.BeginTransactionAsync();
 
         await _dbContext.Comments
-            .Where(c => ids.Contains(c.Observation.PostId))
-            .ExecuteDeleteAsync();
+                .Where(c => ids.Contains(c.Observation.PostId))
+                .ExecuteDeleteAsync();
 
         await _dbContext.Proposals
-            .Where(p => ids.Contains(p.Observation.PostId))
-            .ExecuteDeleteAsync();
+                .Where(p => ids.Contains(p.Observation.PostId))
+                .ExecuteDeleteAsync();
 
-        await _dbContext.Observations
-            .Where(o => ids.Contains(o.PostId))
-            .ExecuteDeleteAsync();
+        await _dbContext.Observations.Where(o => ids.Contains(o.PostId))
+                                     .ExecuteDeleteAsync();
 
         await transaction.CommitAsync();
     }
