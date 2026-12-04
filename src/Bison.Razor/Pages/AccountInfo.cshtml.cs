@@ -25,15 +25,10 @@ public class AccountInfoModel : PageModel
     //        UserResponse = response;
     //    }
 
-    public async Task<IActionResult> OnPostConfirm(string answer)
+    public async Task<IActionResult> OnPostConfirmAsync(bool answer)
     {
 
-        if (bool.TryParse(answer, out var result))
-        {
-            UserResponse = result;
-        }
-
-        ForgetMe(UserResponse);
+        await ForgetMe(answer);
 
         return Redirect("/obs");
 

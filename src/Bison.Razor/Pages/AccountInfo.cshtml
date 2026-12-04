@@ -24,16 +24,11 @@
     <p><strong>Name: </strong>@Model.Author.UserName</p>
     <p><strong>Email: </strong> @Model.Author.Email</p>
 
-    <form method="post" asp-page-handler="Confirm">
+    <form method="post" asp-page-handler="Confirm"
+        onsubmit="this.answer.value = confirm('Do you also want to delete all your content?\n\nOK = Yes, delete everything\nCancel = No, keep it anonymous');">
+        <input type="hidden" name="answer" />
         <button type="submit">Forget me!</button>
     </form>
-    @if (Model.UserResponse.HasValue)
-    {
-        <div class="alert alert-info mt-3 text center">
-            Do you wish to delete your content? @(Model.UserResponse.Value ? "Yes" : "No")
-        </div>
-    }
-
     @if (Model.Observations.Any())
     {
         <h3>Your observations</h3>

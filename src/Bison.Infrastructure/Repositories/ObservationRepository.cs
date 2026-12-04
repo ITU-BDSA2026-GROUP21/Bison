@@ -254,17 +254,31 @@ public class ObservationRepository : IObservationRepository
 
         // GetAuthorByID
 
+        //Test later on
+        /*var posts = await _dbContext.Posts
+                    .Where(c => c.Author.UserName == author)
+                    .ToListAsync();
+
+        foreach (var p in posts) { p.Author = defaultDeletedUser; }*/
+
         var comments = await _dbContext.Comments
                                 .Where(c => c.Author.UserName == author)
-                                .ExecuteUpdateAsync(c => c.SetProperty(c => c.Author, defaultDeletedUser));
+                                .ToListAsync();//ExecuteUpdateAsync(c => c.SetProperty(c => c.Author, defaultDeletedUser));
+        
+        foreach (var c in comments) { c.Author = defaultDeletedUser; }
 
         var obs = await _dbContext.Observations
                             .Where(o => o.Author.UserName == author)
-                            .ExecuteUpdateAsync(o => o.SetProperty(o => o.Author, defaultDeletedUser));
+                            .ToListAsync();//ExecuteUpdateAsync(o => o.SetProperty(o => o.Author, defaultDeletedUser));
+        
+        foreach (var o in obs) { o.Author = defaultDeletedUser; }
+
 
         var props = await _dbContext.Proposals
                             .Where(p => p.Author.UserName == author)
-                            .ExecuteUpdateAsync(p => p.SetProperty(p => p.Author, defaultDeletedUser));
+                            .ToListAsync();//ExecuteUpdateAsync(p => p.SetProperty(p => p.Author, defaultDeletedUser));
+
+        foreach (var p in props) { p.Author = defaultDeletedUser; }
 
         await _dbContext.SaveChangesAsync();
     }
