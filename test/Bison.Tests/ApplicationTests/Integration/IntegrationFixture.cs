@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bison.Tests.ApplicationTests;
+namespace Bison.Tests.ApplicationTests.Integration;
 
 // This abstract class is the fixture used for the integration tests. It sets up a bison application before each test,
 // and shuts it down afterwards. This is to protect test executions from interfering with each other, 

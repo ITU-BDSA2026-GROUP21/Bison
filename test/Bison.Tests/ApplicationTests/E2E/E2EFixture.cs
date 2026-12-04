@@ -2,7 +2,7 @@ using NUnit.Framework;
 using Microsoft.Playwright.NUnit;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bison.Tests.ApplicationTests;
+namespace Bison.Tests.ApplicationTests.E2E;
 
 // This abstract class is the fixture used for the E2E tests. It sets up a bison application before each test,
 // and shuts it down afterwards. This is to protect test executions from interfering with each other, 
