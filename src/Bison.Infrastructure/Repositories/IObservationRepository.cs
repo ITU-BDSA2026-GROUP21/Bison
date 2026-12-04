@@ -1,6 +1,8 @@
 using Bison.Core.Models;
 public interface IObservationRepository
 {
+    public Task<int> GetObservationCount();
+    public Task<int> GetFilteredObservationCount(string? taxonId);
     public Task<Observation?> GetObservationByID(int id);
     public Task<List<Observation>> GetObservations(int page);
     // The method below assumes that Author.Name is unique. Two authors with the same name will currently share timelines.

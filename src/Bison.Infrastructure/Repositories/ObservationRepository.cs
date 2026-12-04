@@ -10,7 +10,19 @@ public class ObservationRepository : IObservationRepository
     {
         _dbContext = dbContext;
     }
+    public async Task<int> GetObservationCount()
+    {
+        return await _dbContext.Observations.CountAsync();
+    }
 
+    public async Task<int> GetFilteredObservationCount(string? taxonId)
+    {
+        if (string.IsNullOrWhiteSpace(taxonId))
+        {
+            return await GetObservationCount();
+        }
+        return await _dbContext.Observations.CountAsync(o => o.Taxon.dwc_TaxonID == taxonId);
+    }
     public async Task<Observation?> GetObservationByID(int id)
     {
         var query = _dbContext.Observations.Include(o => o.Author)
@@ -317,7 +329,6 @@ public class ObservationRepository : IObservationRepository
 
         return result;
     }
-
     public async Task<int> MakeObservation(string text, Author author, string? taxonId, string? photoName = null, string? license = null)
     {
         Taxon? taxon = null;

@@ -53,14 +53,35 @@
         <em>There are no observations so far.</em>
     }
 
-    <nav>
+    <nav class="pagination">
         @if (Model.CurrentPage > 1)
         {
-            <a href="/obs?page=@(Model.CurrentPage - 1)&dwcTaxonId=@Model.SelectedDwcTaxonId">Previous Page</a>
+            <a href="/obs?page=@(Model.CurrentPage - 1)&dwcTaxonId=@Model.SelectedDwcTaxonId"
+               style="text-decoration: none;">
+                Previous
+            </a>
         }
-        @if (Model.Observations.Count == PagingDefaults.PageSize)
+
+        @for (int i = 1; i <= Model.TotalPages; i++)
         {
-            <a href="/obs?page=@(Model.CurrentPage + 1)&dwcTaxonId=@Model.SelectedDwcTaxonId">Next Page</a>
+            if (i == Model.CurrentPage)
+            {
+                <strong>@i</strong>
+            }
+            else
+            {
+                <a href="/obs?page=@i&dwcTaxonId=@Model.SelectedDwcTaxonId" style="text-decoration: none;">
+                    @i
+                </a>
+            }
+        }
+
+        @if (Model.CurrentPage < Model.TotalPages)
+        {
+            <a href="/obs?page=@(Model.CurrentPage + 1)&dwcTaxonId=@Model.SelectedDwcTaxonId"
+               style="text-decoration: none;">
+                Next
+            </a>
         }
     </nav>
 </div>

@@ -13,7 +13,7 @@ public static class DTOConverter
             Username = o.Author.UserName,
             Text = o.Text,
             Timestamp = DateTimeToString(o.TimeStamp),
-            TaxonVernacularName = o.Taxon.VernacularName,
+            TaxonVernacularName = o.Taxon?.VernacularName,
             PicturePath = o.PicturePath,
             License = o.License
         };
@@ -63,7 +63,7 @@ public static class DTOConverter
         {
             Username = o.Author.UserName,
             Timestamp = DateTimeToString(o.TimeStamp),
-            TaxonName = o.Taxon.VernacularName,
+            TaxonName = o.Taxon?.VernacularName,
             Upvotes = upvotes
         };
 

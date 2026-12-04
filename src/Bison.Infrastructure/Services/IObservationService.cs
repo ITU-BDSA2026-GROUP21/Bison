@@ -1,6 +1,8 @@
 using Bison.Core.Models;
 public interface IObservationService
 {
+    public Task<int> GetObservationCount();
+    public Task<int> GetFilteredObservationCount(string? taxonId);
     public Task<ReadObservationDTO?> GetObservationById(int id);
     public Task<List<ReadObservationDTO>> GetObservations(int page);
     public Task<List<ReadObservationDTO>> GetObservationsByAuthor(string author, int page);
