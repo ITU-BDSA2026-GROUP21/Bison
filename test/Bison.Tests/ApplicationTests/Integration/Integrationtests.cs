@@ -13,7 +13,7 @@ public class IntegrationTests : IntegrationFixture
         await using var scope = CreateScope();
         var repository = scope.ServiceProvider.GetRequiredService<IObservationRepository>();
 
-        // Act
+        // Act - REMEMBER TO AWAIT ASYNC METHODS
         var observations = await repository.GetAllObservations();
 
         // Assert
