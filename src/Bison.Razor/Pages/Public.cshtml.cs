@@ -9,6 +9,7 @@ public class PublicModel : PageModel
     private readonly ITaxonFilterService _taxonFilterService;
     public List<ReadObservationDTO> Observations { get; set; } = new();
     public int CurrentPage { get; set; }
+    public int TotalPages { get; set; }
     public string? SelectedDwcTaxonId { get; set; }
     public List<TaxonDropdownOption> TaxonDropdownOptions { get; set; } = new();
 
@@ -24,15 +25,23 @@ public class PublicModel : PageModel
 
         TaxonDropdownOptions = await _taxonFilterService.GetTaxonDropdownOptions();
 
+        int totalObservations;
+
         if (!string.IsNullOrWhiteSpace(dwcTaxonId))
         {
             SelectedDwcTaxonId = dwcTaxonId;
             Observations = await _taxonFilterService.GetFilteredObservations(dwcTaxonId, CurrentPage);
+
+            totalObservations = await _observationService.GetFilteredObservationCount(dwcTaxonId);
         }
         else
         {
             Observations = await _observationService.GetObservations(CurrentPage);
+
+            totalObservations = await _observationService.GetObservationCount();
         }
+
+        TotalPages = TotalPages = (int)Math.Ceiling((double)totalObservations / PagingDefaults.PageSize);
 
         return Page();
     }

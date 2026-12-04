@@ -11,6 +11,14 @@ public class ObservationService : IObservationService
         _repository = repository;
         _photoService = photoService;
     }
+    public async Task<int> GetObservationCount()
+    {
+        return await _repository.GetObservationCount();
+    }
+    public async Task<int> GetFilteredObservationCount(string? taxonId)
+    {
+        return await _repository.GetFilteredObservationCount(taxonId);
+    }
     public async Task<ReadObservationDTO?> GetObservationById(int id)
     {
         Observation? o = await _repository.GetObservationByID(id);
