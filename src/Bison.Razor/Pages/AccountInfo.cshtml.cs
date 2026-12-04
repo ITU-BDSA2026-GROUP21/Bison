@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Bison.Core.Models;
+using Microsoft.EntityFrameworkCore.Internal;
 
 namespace Bison.Razor.Pages;
 
@@ -16,6 +17,27 @@ public class AccountInfoModel : PageModel
     public List<ReadCommentDTO> Comments { get; set; } = new();
     public List<ReadProposalDTO> Proposals { get; set; } = new();
     public Author Author { get; set; }
+    [BindProperty]
+    public bool? UserResponse { get; set; }
+
+    //    public void OnGet(bool? response)
+    //    {
+    //        UserResponse = response;
+    //    }
+
+    public async Task<IActionResult> OnPostConfirm(string answer)
+    {
+
+        if (bool.TryParse(answer, out var result))
+        {
+            UserResponse = result;
+        }
+
+        ForgetMe(UserResponse);
+
+        return Redirect("/obs");
+
+    }
 
     public AccountInfoModel(IObservationService observationService, UserManager<Author> userManager)
     {
@@ -23,8 +45,11 @@ public class AccountInfoModel : PageModel
         _userManager = userManager;
     }
 
-    public async Task<IActionResult> OnGetAsync(int page = 1)
+    public async Task<IActionResult> OnGetAsync(int page = 1, bool? response = null)
     {
+
+        UserResponse = response;
+
         Author = await _userManager.GetUserAsync(User);
 
         string author = Author.UserName;
@@ -35,11 +60,17 @@ public class AccountInfoModel : PageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnPostForgetMe()
+    public async Task ForgetMe(bool? fullDelete)
     {
         Author = await _userManager.GetUserAsync(User);
         string author = Author.UserName;
-        await _observationService.DeleteFullByAuthor(author);
-        return Redirect("/obs");
+        if (fullDelete.HasValue && fullDelete.Value)
+        {
+            await _observationService.DeleteFullByAuthor(author);
+        }
+        else if (fullDelete.HasValue && !fullDelete.Value)
+        {
+            await _observationService.DeletePartialByAuthor(author);
+        }
     }
 }
