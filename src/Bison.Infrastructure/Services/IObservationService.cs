@@ -12,5 +12,13 @@ public interface IObservationService
     public Task<int> PostObservation(string text, Author author, string? taxonId, Stream? photo = null, string? license = null);
     public Task<int> PostComment(string text, Author author, int id);
     public Task<int> PostProposal(string text, Author author, int id, string? taxonId);
-
+    public Task<int> GetObservationUpvotes(int observationId);
+    public Task<int> GetProposalUpvotes(int proposalId);
+    public Task<MostUpvotedTaxonDTO> GetPostWithMaxUpvotes(int observationId);
+    public Task<bool> AddUpvoteToObservation(Author author, int observationid);
+    public Task<bool> AddUpvoteToProposal(Author author, int proposalId);
+    public Task<bool> RemoveUpvoteFromObservation(Author author, int observationId);
+    public Task<bool> RemoveUpvoteFromProposal(Author author, int proposalId);
+    public Task<bool> HasAuthorUpvotedObservation(Author author, int observationId);
+    public Task<bool> HasAuthorUpvotedProposal(Author author, int proposalId);
 }

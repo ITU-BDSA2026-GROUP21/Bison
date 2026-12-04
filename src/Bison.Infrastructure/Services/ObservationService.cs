@@ -151,4 +151,66 @@ public class ObservationService : IObservationService
     {
         return await _repository.MakeProposal(text, author, id, taxonId);
     }
+    public async Task<int> GetObservationUpvotes(int observationId)
+    {
+        HashSet<Author> set = await _repository.GetObservationUpVotes(observationId);
+        return set.Count();
+    }
+    public async Task<int> GetProposalUpvotes(int proposalId)
+    {
+        HashSet<Author> set = await _repository.GetProposalUpVotes(proposalId);
+        return set.Count();
+    }
+    public async Task<MostUpvotedTaxonDTO> GetPostWithMaxUpvotes(int observationId)
+    {
+        Observation obs = await _repository.GetObservationByID(observationId);
+        if (obs.Proposals.Count() == 0)
+        {
+            return DTOConverter.ToUpvotedDTO(obs, obs.UpVoters.Count);
+        }
+        Proposal max = obs.Proposals.First();
+        foreach (var proposal in obs.Proposals)
+        {
+            int upvotes = await GetProposalUpvotes(proposal.PostId);
+            if (upvotes > max.UpVoters.Count())
+            {
+                max = proposal;
+            }
+            else if (upvotes == max.UpVoters.Count())
+            {
+                max = proposal.TimeStamp > max.TimeStamp ? proposal : max;
+            }
+        }
+        if (obs.UpVoters.Count() >= max.UpVoters.Count())
+        {
+            return DTOConverter.ToUpvotedDTO(obs, obs.UpVoters.Count);
+        }
+        return DTOConverter.ToUpvotedDTO(max, max.UpVoters.Count);
+    }
+    public async Task<bool> AddUpvoteToObservation(Author author, int observationId)
+    {
+        return await _repository.AddUpvoteToObservation(author, observationId);
+    }
+    public async Task<bool> AddUpvoteToProposal(Author author, int proposalId)
+    {
+        return await _repository.AddUpvoteToProposal(author, proposalId);
+    }
+    public async Task<bool> RemoveUpvoteFromObservation(Author author, int observationId)
+    {
+        return await _repository.RemoveUpvoteFromObservation(author, observationId);
+    }
+    public async Task<bool> RemoveUpvoteFromProposal(Author author, int proposalId)
+    {
+        return await _repository.RemoveUpvoteFromProposal(author, proposalId);
+    }
+    public async Task<bool> HasAuthorUpvotedObservation(Author author, int observationId)
+    {
+        var upVoters = await _repository.GetObservationUpVotes(observationId);
+        return upVoters.Contains(author);
+    }
+    public async Task<bool> HasAuthorUpvotedProposal(Author author, int proposalId)
+    {
+        var upVoters = await _repository.GetProposalUpVotes(proposalId);
+        return upVoters.Contains(author);
+    }
 }

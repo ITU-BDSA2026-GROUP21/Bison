@@ -15,6 +15,7 @@ public class ObservationRepository : IObservationRepository
     {
         var query = _dbContext.Observations.Include(o => o.Author)
                                            .Include(o => o.Taxon)
+                                           .Include(o => o.UpVoters)
                                            .Where(o => o.PostId == id);
 
         var result = await query.FirstOrDefaultAsync();
@@ -83,6 +84,39 @@ public class ObservationRepository : IObservationRepository
         var result = await query.ToListAsync();
 
         return result;
+    }
+
+    public async Task<HashSet<Author>> GetObservationUpVotes(int observationId)
+    {
+        var query = _dbContext.Observations.Include(o => o.UpVoters)
+                                           .Where(o => o.PostId == observationId);
+
+        var result = await query.FirstOrDefaultAsync();
+
+        HashSet<Author>? upVoters = result.UpVoters;
+
+        if (upVoters == null)
+        {
+            throw new ArgumentException("This Observation has no UpVoter Set!");
+        }
+
+        return upVoters;
+    }
+    public async Task<HashSet<Author>> GetProposalUpVotes(int proposalId)
+    {
+        var query = _dbContext.Proposals.Include(p => p.UpVoters)
+                                        .Where(p => p.PostId == proposalId);
+
+        var result = await query.FirstOrDefaultAsync();
+
+        HashSet<Author>? upVoters = result.UpVoters;
+
+        if (upVoters == null)
+        {
+            throw new ArgumentException("This Proposal has no UpVoter Set!");
+        }
+
+        return upVoters;
     }
 
     public async Task<int> MakeComment(string text, Author author, int id)
@@ -273,5 +307,70 @@ public class ObservationRepository : IObservationRepository
 
         return observation.PostId;
 
+    }
+    public async Task<bool> AddUpvoteToObservation(Author author, int observationId)
+    {
+        var upVoters = await GetObservationUpVotes(observationId);
+
+        if (upVoters.Contains(author))
+        {
+            return false;
+        }
+
+        // TODO: Check if this actually works, manually
+        upVoters.Add(author);
+
+        await _dbContext.SaveChangesAsync();
+
+        return true;
+    }
+    public async Task<bool> AddUpvoteToProposal(Author author, int proposalId)
+    {
+        var upVoters = await GetProposalUpVotes(proposalId);
+
+        if (upVoters.Contains(author))
+        {
+            return false;
+        }
+
+        // TODO: Check if this actually works, manually
+        upVoters.Add(author);
+
+        await _dbContext.SaveChangesAsync();
+
+        return true;
+    }
+
+    public async Task<bool> RemoveUpvoteFromObservation(Author author, int observationId)
+    {
+        var upVoters = await GetObservationUpVotes(observationId);
+
+        if (!upVoters.Contains(author))
+        {
+            return false;
+        }
+
+        // TODO: Check if this actually works, manually
+        upVoters.Remove(author);
+
+        await _dbContext.SaveChangesAsync();
+
+        return true;
+    }
+    public async Task<bool> RemoveUpvoteFromProposal(Author author, int proposalId)
+    {
+        var upVoters = await GetProposalUpVotes(proposalId);
+
+        if (!upVoters.Contains(author))
+        {
+            return false;
+        }
+
+        // TODO: Check if this actually works, manually
+        upVoters.Remove(author);
+
+        await _dbContext.SaveChangesAsync();
+
+        return true;
     }
 }
