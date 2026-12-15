@@ -25,7 +25,8 @@
     <p><strong>Email: </strong> @Model.Author.Email</p>
 
     <form method="post" asp-page-handler="Confirm"
-        onsubmit="this.answer.value = confirm('Do you also want to delete all your content?\n\nOK = Yes, delete everything\nCancel = No, keep it anonymous');">
+          onsubmit="if(!confirm('Delete the account. This cannot be undone')) return false;
+          this.answer.value = confirm('Do you also want to delete all your content?\n\nOK = Yes, delete everything\nCancel = No, keep it anonymous');">
         <input type="hidden" name="answer" />
         <button type="submit">Forget me!</button>
     </form>
