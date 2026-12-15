@@ -17,6 +17,8 @@ public class AccountInfoModel : PageModel
     public List<ReadCommentDTO> Comments { get; set; } = new();
     public List<ReadProposalDTO> Proposals { get; set; } = new();
     public Author Author { get; set; }
+    private readonly SignInManager<Author> _signInManager;
+
     [BindProperty]
     public bool? UserResponse { get; set; }
 
@@ -30,14 +32,17 @@ public class AccountInfoModel : PageModel
 
         await ForgetMe(answer);
 
+        await _signInManager.SignOutAsync();
+
         return Redirect("/obs");
 
     }
 
-    public AccountInfoModel(IObservationService observationService, UserManager<Author> userManager)
+    public AccountInfoModel(IObservationService observationService, UserManager<Author> userManager, SignInManager<Author> signInManager)
     {
         _observationService = observationService;
         _userManager = userManager;
+        _signInManager = signInManager;
     }
 
     public async Task<IActionResult> OnGetAsync(int page = 1, bool? response = null)
@@ -67,5 +72,6 @@ public class AccountInfoModel : PageModel
         {
             await _observationService.DeletePartialByAuthor(author);
         }
+
     }
 }
