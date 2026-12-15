@@ -1,4 +1,4 @@
-@page "/AccountInfo/"
+@page "/AccountInfo"
 
 @using Microsoft.AspNetCore.Identity
 @using Bison.Core.Models
@@ -51,6 +51,37 @@
                 </li>
             }
         </ul>
+            <nav class="pagination">
+        @if (Model.CurrentPage > 1)
+        {
+            <a href="/AccountInfo?page=@(Model.CurrentPage - 1)"
+               style="text-decoration: none;">
+                Previous
+            </a>
+        }
+
+        @for (int i = 1; i <= Model.TotalPages; i++)
+        {
+            if (i == Model.CurrentPage)
+            {
+                <strong>@i</strong>
+            }
+            else
+            {
+                <a href="/AccountInfo?page=@i" style="text-decoration: none;">
+                    @i
+                </a>
+            }
+        }
+
+        @if (Model.CurrentPage < Model.TotalPages)
+        {
+            <a href="/AccountInfo?page=@(Model.CurrentPage + 1)"
+               style="text-decoration: none;">
+                Next
+            </a>
+        }
+    </nav>
     }
     else
     {

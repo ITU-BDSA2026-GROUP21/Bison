@@ -18,6 +18,8 @@ public class AccountInfoModel : PageModel
     public List<ReadProposalDTO> Proposals { get; set; } = new();
     public Author Author { get; set; }
     private readonly SignInManager<Author> _signInManager;
+    public int CurrentPage { get; set; }
+    public int TotalPages { get; set; }
 
     [BindProperty]
     public bool? UserResponse { get; set; }
@@ -45,8 +47,11 @@ public class AccountInfoModel : PageModel
         _signInManager = signInManager;
     }
 
-    public async Task<IActionResult> OnGetAsync(int page = 1, bool? response = null)
+    public async Task<IActionResult> OnGetAsync([FromQuery] int page = 1, bool? response = null)
     {
+        CurrentPage = Math.Max(page, 1);
+
+        int totalObservations;
 
         UserResponse = response;
 
@@ -54,9 +59,14 @@ public class AccountInfoModel : PageModel
 
         string author = Author.UserName;
 
-        Observations = await _observationService.GetObservationsByAuthor(author, page);
-        Comments = await _observationService.GetCommentsByAuthor(author, page);
-        Proposals = await _observationService.GetProposalsByAuthor(author, page);
+        Observations = await _observationService.GetObservationsByAuthor(author, CurrentPage);
+        Comments = await _observationService.GetCommentsByAuthor(author, CurrentPage);
+        Proposals = await _observationService.GetProposalsByAuthor(author, CurrentPage);
+
+        totalObservations = await _observationService.GetObservationCountByAuthor(author);
+
+        TotalPages = TotalPages = (int)Math.Ceiling((double)totalObservations / PagingDefaults.PageSize);
+
         return Page();
     }
 

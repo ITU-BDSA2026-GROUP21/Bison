@@ -15,6 +15,11 @@ public class ObservationService : IObservationService
     {
         return await _repository.GetObservationCount();
     }
+
+    public async Task<int> GetObservationCountByAuthor(string author)
+    {
+        return await _repository.GetObservationCountByAuthor(author);
+    }
     public async Task<int> GetFilteredObservationCount(string? taxonId)
     {
         return await _repository.GetFilteredObservationCount(taxonId);

@@ -104,7 +104,11 @@
 
                 <input type="submit" value="Share">
             </form>
+            @if (TempData["ProposalError"] is string err)
+        {
+            <p class="tex-danger">@err</p>
         }
+    }
         <ul id="proposalList" class="observations">
             @foreach (var pro in Model.Proposals)
             {
