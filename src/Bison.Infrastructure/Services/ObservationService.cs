@@ -16,9 +16,9 @@ public class ObservationService : IObservationService
         return await _repository.GetObservationCount();
     }
 
-    public async Task<int> GetObservationCountByAuthor(string author)
+    public async Task<int> GetMaxPostCountByAuthor(string author)
     {
-        return await _repository.GetObservationCountByAuthor(author);
+        return await _repository.GetMaxPostCountByAuthor(author);
     }
     public async Task<int> GetFilteredObservationCount(string? taxonId)
     {

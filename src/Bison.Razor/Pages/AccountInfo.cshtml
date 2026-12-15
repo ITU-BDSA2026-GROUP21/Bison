@@ -26,7 +26,7 @@
 
     <form method="post" asp-page-handler="Confirm"
           onsubmit="if(!confirm('Delete the account. This cannot be undone')) return false;
-          this.answer.value = confirm('Do you also want to delete all your content?\n\nOK = Yes, delete everything\nCancel = No, keep it anonymous');">
+        this.answer.value = confirm('Do you also want to delete all your content?\n\nOK = Yes, delete everything\nCancel = No, keep it anonymous');">
         <input type="hidden" name="answer" />
         <button type="submit">Forget me!</button>
     </form>
@@ -51,37 +51,6 @@
                 </li>
             }
         </ul>
-            <nav class="pagination">
-        @if (Model.CurrentPage > 1)
-        {
-            <a href="/AccountInfo?page=@(Model.CurrentPage - 1)"
-               style="text-decoration: none;">
-                Previous
-            </a>
-        }
-
-        @for (int i = 1; i <= Model.TotalPages; i++)
-        {
-            if (i == Model.CurrentPage)
-            {
-                <strong>@i</strong>
-            }
-            else
-            {
-                <a href="/AccountInfo?page=@i" style="text-decoration: none;">
-                    @i
-                </a>
-            }
-        }
-
-        @if (Model.CurrentPage < Model.TotalPages)
-        {
-            <a href="/AccountInfo?page=@(Model.CurrentPage + 1)"
-               style="text-decoration: none;">
-                Next
-            </a>
-        }
-    </nav>
     }
     else
     {
@@ -132,4 +101,33 @@
     {
         <h3>You haven't made any proposals</h3>
     }
+    <nav class="pagination">
+        @if (Model.CurrentPage > 1)
+        {
+            <a href="/AccountInfo?page=@(Model.CurrentPage - 1)" style="text-decoration: none;">
+                Previous
+            </a>
+        }
+
+        @for (int i = 1; i <= Model.TotalPages; i++)
+        {
+            if (i == Model.CurrentPage)
+            {
+                <strong>@i</strong>
+            }
+            else
+            {
+                <a href="/AccountInfo?page=@i" style="text-decoration: none;">
+                    @i
+                </a>
+            }
+        }
+
+        @if (Model.CurrentPage < Model.TotalPages)
+        {
+            <a href="/AccountInfo?page=@(Model.CurrentPage + 1)" style="text-decoration: none;">
+                Next
+            </a>
+        }
+    </nav>
 }

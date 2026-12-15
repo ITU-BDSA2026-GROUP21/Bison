@@ -63,7 +63,7 @@ public class AccountInfoModel : PageModel
         Comments = await _observationService.GetCommentsByAuthor(author, CurrentPage);
         Proposals = await _observationService.GetProposalsByAuthor(author, CurrentPage);
 
-        totalObservations = await _observationService.GetObservationCountByAuthor(author);
+        totalObservations = await _observationService.GetMaxPostCountByAuthor(author);
 
         TotalPages = TotalPages = (int)Math.Ceiling((double)totalObservations / PagingDefaults.PageSize);
 

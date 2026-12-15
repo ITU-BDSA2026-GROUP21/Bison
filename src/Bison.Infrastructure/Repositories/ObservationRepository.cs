@@ -15,9 +15,14 @@ public class ObservationRepository : IObservationRepository
         return await _dbContext.Observations.CountAsync();
     }
 
-    public async Task<int> GetObservationCountByAuthor(string author)
+    public async Task<int> GetMaxPostCountByAuthor(string author)
     {
-        return await _dbContext.Observations.Where(o => o.Author.UserName == author).CountAsync();
+        var obs = await _dbContext.Observations.Where(o => o.Author.UserName == author).CountAsync();
+        var coms = await _dbContext.Comments.Where(o => o.Author.UserName == author).CountAsync();
+        var props = await _dbContext.Proposals.Where(o => o.Author.UserName == author).CountAsync();
+
+        //Nesting math max to find the largest of three values
+        return Math.Max(obs, Math.Max(coms, props));
     }
 
 

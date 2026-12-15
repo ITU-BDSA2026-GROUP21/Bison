@@ -2,7 +2,7 @@ using Bison.Core.Models;
 public interface IObservationRepository
 {
     public Task<int> GetObservationCount();
-    public Task<int> GetObservationCountByAuthor(string author);
+    public Task<int> GetMaxPostCountByAuthor(string author);
     public Task<int> GetFilteredObservationCount(string? taxonId);
     public Task<Observation?> GetObservationByID(int id);
     public Task<List<Observation>> GetObservations(int page);
