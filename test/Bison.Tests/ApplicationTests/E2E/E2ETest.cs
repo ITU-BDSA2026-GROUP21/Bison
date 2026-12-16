@@ -67,6 +67,7 @@ public class E2ETest : E2EFixture
         await Expect(Page.Locator("#commentlist")).ToContainTextAsync(comment);
     }
 
+    [Test]
     public async Task User_Can_Post_Proposal()
     {
         //Login as the test user

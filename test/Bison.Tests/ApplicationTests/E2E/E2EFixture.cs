@@ -41,13 +41,12 @@ public abstract class E2EFixture : PageTest
     {
         await Page.GotoAsync($"{BaseUrl}/Identity/Account/Login");
 
-        await Page.GetByLabel("Email").FillAsync("test@test.com");
-        await Page.GetByLabel("Password").FillAsync("123456789");
+        await Page.GetByLabel("Email").FillAsync("test@test.dk");
+        await Page.GetByLabel("Password").FillAsync("test1234");
 
         await Page.GetByRole(AriaRole.Button, new() { Name = "Log in" }).ClickAsync();
 
-        // Verify successful login by checking that the Logout link appears.
-        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Logout [Test]" }))
-            .ToBeVisibleAsync();
+        // Verify successful login by checking that the Logout link appears
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Logout [Test]" })).ToBeVisibleAsync();
     }
 }
