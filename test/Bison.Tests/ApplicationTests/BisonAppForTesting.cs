@@ -1,17 +1,15 @@
-using NUnit.Framework;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Bison.Tests.ApplicationTests;
 
-[SetUpFixture]
-public class BisonFixture
+public class BisonAppForTesting
 {
     private WebApplication? _app;
     private string? _testDirectory;
 
-    public static string BaseUrl { get; } = "http://localhost:5274";
+    public string BaseUrl { get; } = "http://localhost:5274";
 
-    [OneTimeSetUp]
     public async Task StartApplication()
     {
         // Create a temporary directory for test data, with a random name.
@@ -56,7 +54,6 @@ public class BisonFixture
         await _app.StartAsync();
     }
 
-    [OneTimeTearDown]
     public async Task StopApplication()
     {
         // If the app exists, stop it and dispose it.
@@ -64,6 +61,8 @@ public class BisonFixture
         {
             await _app.StopAsync();
             await _app.DisposeAsync();
+
+            _app = null;
         }
 
         // If the test directory is not null, and it exists at the expected location, delete it.
@@ -72,6 +71,8 @@ public class BisonFixture
         {
             Directory.Delete(_testDirectory, recursive: true);
         }
+
+        _testDirectory = null;
     }
 
     // Private method for getting the path for Bison.Razor
@@ -95,6 +96,18 @@ public class BisonFixture
         }
 
         throw new DirectoryNotFoundException("Bison.Razor could not be found!");
+    }
+
+    // This method creates and returns a scope for the caller. Used for getting specific services or repositories in integration tests.
+    public AsyncServiceScope CreateScope()
+    {
+        if (_app == null)
+        {
+            throw new InvalidOperationException(
+                "The application has not been started.");
+        }
+
+        return _app.Services.CreateAsyncScope();
     }
 
 }
