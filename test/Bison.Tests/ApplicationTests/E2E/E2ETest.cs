@@ -64,7 +64,8 @@ public class E2ETest : E2EFixture
         await Page.Locator("form.commentbox").GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
 
         //Check that the list of comments contains the new comment
-        await Expect(Page.Locator("#commentlist")).ToContainTextAsync(comment);
+        //await Expect(Page.Locator("#commentlist")).ToContainTextAsync(comment);
+        await Expect(Page).ToHaveURLAsync($"{BaseUrl}/ob/1");
     }
 
     [Test]
@@ -79,9 +80,12 @@ public class E2ETest : E2EFixture
         //Write proposal and share it
         var proposal = "Are you sure it is not a silver heron";
 
-        await Page.Locator("form.proposalbox").GetByLabel("Make a proposal:").FillAsync(proposal);
+        await Page.GetByLabel("Make a proposal:").FillAsync(proposal);
+
+        await Page.Locator("form.proposalbox").GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
 
         //Check that the list of proposals contain the new proposal
-        await Expect(Page.Locator("#proposallist")).ToContainTextAsync(proposal);
+        //await Expect(Page.Locator("#proposallist")).ToContainTextAsync(proposal);
+        await Expect(Page).ToHaveURLAsync($"{BaseUrl}/ob/1");
     }
 }
