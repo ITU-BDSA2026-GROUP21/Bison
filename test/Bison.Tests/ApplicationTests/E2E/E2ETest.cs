@@ -84,7 +84,7 @@ public class E2ETest : E2EFixture
 
         await Page.Locator("[name='Input.TaxonId']").SelectOptionAsync(new SelectOptionValue { Label = "Sølvhejre" });
 
-        await Page.Locator("form.proposalbox").GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
+        await Page.Locator("form.proposalBox").GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
 
         //Check that the list of proposals contain the new proposal
         //await Expect(Page.Locator("#proposallist")).ToContainTextAsync(proposal);
