@@ -2,6 +2,7 @@ using Bison.Core.Models;
 public interface IObservationRepository
 {
     public Task<int> GetObservationCount();
+    public Task<int> GetMaxPostCountByAuthor(string author);
     public Task<int> GetFilteredObservationCount(string? taxonId);
     public Task<Observation?> GetObservationByID(int id);
     public Task<List<Observation>> GetObservations(int page);
@@ -11,6 +12,8 @@ public interface IObservationRepository
     public Task<List<Comment>> GetCommentsByAuthor(string author, int page);
     public Task<List<Proposal>> GetProposalsByObservationID(int observationId, int page);
     public Task<List<Proposal>> GetProposalsByAuthor(string author, int page);
+    public Task DeleteFullByAuthor(string author);
+    public Task DeletePartialByAuthor(string author);
     public Task<List<Observation>> GetAllObservations();
     public Task<HashSet<Author>> GetObservationUpVotes(int observationId);
     public Task<HashSet<Author>> GetProposalUpVotes(int proposalId);

@@ -15,6 +15,17 @@ public class ObservationRepository : IObservationRepository
         return await _dbContext.Observations.CountAsync();
     }
 
+    public async Task<int> GetMaxPostCountByAuthor(string author)
+    {
+        var obs = await _dbContext.Observations.Where(o => o.Author.UserName == author).CountAsync();
+        var coms = await _dbContext.Comments.Where(o => o.Author.UserName == author).CountAsync();
+        var props = await _dbContext.Proposals.Where(o => o.Author.UserName == author).CountAsync();
+
+        //Nesting math max to find the largest of three values
+        return Math.Max(obs, Math.Max(coms, props));
+    }
+
+
     public async Task<int> GetFilteredObservationCount(string? taxonId)
     {
         if (string.IsNullOrWhiteSpace(taxonId))
@@ -87,7 +98,8 @@ public class ObservationRepository : IObservationRepository
 
         //If it doesn't work use .Equals();
         var query = _dbContext.Comments.Include(c => c.Author)
-                               .Where(c => c.Observation.Author.UserName == author)
+        //change now
+                               .Where(c => c.Author.UserName == author)
                                .OrderByDescending(c => c.TimeStamp)
                                .ThenByDescending(c => c.PostId)
                                .Skip((page - 1) * PageSize)
@@ -208,7 +220,7 @@ public class ObservationRepository : IObservationRepository
 
         var query = _dbContext.Proposals.Include(p => p.Author)
                                 .Include(p => p.Taxon)
-                                .Where(p => p.Observation.Author.UserName == author)
+                                .Where(p => p.Author.UserName == author)
                                 .OrderByDescending(p => p.TimeStamp)
                                 .ThenByDescending(p => p.PostId)
                                 .Skip((page - 1) * PageSize)
@@ -217,6 +229,68 @@ public class ObservationRepository : IObservationRepository
         var result = await query.ToListAsync();
 
         return result;
+    }
+
+    public async Task DeletePartialByAuthor(string author)
+    {
+
+        //Anonymize observations, comments, proposals by author
+        //This can be done either by having a singular uninteractable user for all anonymous posts
+        //Or by deleting the email of aythor, and changing the author username to something random like anon123456
+        //Or make an anonymous user for every single observation/comment/proposal that author has made  
+
+        //Change observation, proposals and observation from the author to a default deleted user
+        await ChangeAuthorOnDelete(author);
+
+        //Delete author information
+        await DeleteAuthor(author);
+    }
+    public async Task DeleteFullByAuthor(string author)
+    {
+        //Delete authors comments, proposals and observations
+        await DeleteAuthorContent(author);
+
+        //Delete author information
+        await DeleteAuthor(author);
+    }
+
+    public async Task ChangeAuthorOnDelete(string author)
+    {
+        //get the default "Deleted User" user
+        var defaultDeletedUser = await _dbContext.Authors
+                                    .SingleAsync(c => c.UserName == "Deleted User");
+
+
+        // GetAuthorByID
+        var posts = await _dbContext.Posts
+                    .Where(c => c.Author.UserName == author)
+                    .ToListAsync();
+
+        foreach (var p in posts) { p.Author = defaultDeletedUser; }
+
+        await _dbContext.SaveChangesAsync();
+    }
+
+    public async Task DeleteAuthor(string author)
+    {
+        await _dbContext.Authors
+                .Where(c => c.UserName == author)
+                .ExecuteDeleteAsync();
+
+        await _dbContext.SaveChangesAsync();
+    }
+
+    //Delete author observations and all comments/proposals for those observations
+    public async Task DeleteAuthorContent(string author)
+    {
+        //Deleting posts made by author also deletes all comments and props connected to authors observation
+        var posts = await _dbContext.Posts
+                                    .Where(p => p.Author.UserName == author)
+                                    .ExecuteDeleteAsync();
+
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+
+        await transaction.CommitAsync();
     }
 
     // Only meant to be used for filtered view!

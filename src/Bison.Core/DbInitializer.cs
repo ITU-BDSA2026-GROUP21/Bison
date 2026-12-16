@@ -61,6 +61,7 @@ public static class DbInitializer
             foreach (var t in taxons) t.Parent?.Children.Add(t);
 
             // Authors
+            var a0 = new Author() { UserName = "Deleted User", Email = "", Posts = new List<Post>() };
             var a1 = new Author() { UserName = "Roger Histand", Email = "Roger+Histand@hotmail.com", Posts = new List<Post>() };
             var a2 = new Author() { UserName = "Luanna Muro", Email = "Luanna-Muro@ku.dk", Posts = new List<Post>() };
             var a3 = new Author() { UserName = "Wendell Ballan", Email = "Wendell-Ballan@gmail.com", Posts = new List<Post>() };
@@ -72,7 +73,7 @@ public static class DbInitializer
             var a9 = new Author() { UserName = "Johnnie Calixto", Email = "Johnnie+Calixto@itu.dk", Posts = new List<Post>() };
             var a10 = new Author() { UserName = "Jacqualine Gilcoine", Email = "Jacqualine.Gilcoine@gmail.com", Posts = new List<Post>() };
 
-            var authors = new List<Author>() { a1, a2, a3, a4, a5, a6, a7, a8, a9, a10 };
+            var authors = new List<Author>() { a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10 };
 
             // Observations
             var o1 = new Observation() { PostId = 1, Author = a1, Taxon = tArdeaCinerea, Text = "Grey heron standing still in the reeds at the lake.", TimeStamp = DateTime.Parse("2023-08-01 07:12:00") };

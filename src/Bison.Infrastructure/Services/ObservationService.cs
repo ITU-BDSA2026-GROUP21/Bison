@@ -15,6 +15,11 @@ public class ObservationService : IObservationService
     {
         return await _repository.GetObservationCount();
     }
+
+    public async Task<int> GetMaxPostCountByAuthor(string author)
+    {
+        return await _repository.GetMaxPostCountByAuthor(author);
+    }
     public async Task<int> GetFilteredObservationCount(string? taxonId)
     {
         return await _repository.GetFilteredObservationCount(taxonId);
@@ -113,6 +118,30 @@ public class ObservationService : IObservationService
         }
 
         return dtos;
+    }
+
+    public async Task DeleteFullByAuthor(string author)
+    {
+        try
+        {
+            await _repository.DeleteFullByAuthor(author);
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    public async Task DeletePartialByAuthor(string author)
+    {
+        try
+        {
+            await _repository.DeletePartialByAuthor(author);
+        }
+        catch (Exception)
+        {
+            throw;
+        }
     }
 
     public async Task<int> PostObservation(string text, Author author, string? taxonId, Stream? photo = null, string? license = null)

@@ -105,7 +105,7 @@ public class ObservationModel : PageModel
         }
 
         //Maybe not necessary
-        if (id == null)
+        /*if (id == null)
         {
             ModelState.AddModelError("Input.TaxonId", "Choose a taxon for your proposal.");
         }
@@ -113,13 +113,18 @@ public class ObservationModel : PageModel
         if (id == null)
         {
             throw new Exception("The proposal is missing an observation");
-        }
+        }*/
 
         string? taxonId = null;
 
         if (!string.IsNullOrWhiteSpace(Input.TaxonId))
         {
             taxonId = Input.TaxonId;
+        }
+        else
+        {
+            TempData["ProposalError"] = "Choose a taxon for your proposal";
+            return RedirectToPage(new { id });
         }
 
         Author author = await _userManager.GetUserAsync(User);
