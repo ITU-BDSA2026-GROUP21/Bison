@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Microsoft.Playwright.NUnit;
+using Microsoft.Playwright;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Bison.Tests.ApplicationTests.E2E;
@@ -34,5 +35,19 @@ public abstract class E2EFixture : PageTest
     protected AsyncServiceScope CreateScope()
     {
         return Application.CreateScope();
+    }
+
+    protected async Task LoginAsTestUser()
+    {
+        await Page.GotoAsync($"{BaseUrl}/Identity/Account/Login");
+
+        await Page.GetByLabel("Email").FillAsync("test@test.com");
+        await Page.GetByLabel("Password").FillAsync("123456789");
+
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Log in" }).ClickAsync();
+
+        // Verify successful login by checking that the Logout link appears.
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Logout [Test]" }))
+            .ToBeVisibleAsync();
     }
 }
