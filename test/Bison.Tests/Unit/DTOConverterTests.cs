@@ -21,7 +21,7 @@ public class DTOConverterTests
         var o1 = new Observation() { PostId = 1, Author = a1, Taxon = tArdeaCinerea, Text = "Grey heron standing still in the reeds at the lake.", TimeStamp = DateTime.Parse("2023-08-01 07:12:00") };
 
         // Arrange: Create manual DTO to check against
-        var expectedDTO = new ReadObservationDTO { Id = 1, Username = "Roger Histand", Text = "Grey heron standing still in the reeds at the lake.", Timestamp = "08/01/23 7:12:00", TaxonVernacularName = "Fiskehejre" };
+        var expectedDTO = new ReadObservationDTO { Id = 1, Username = "Roger Histand", Text = "Grey heron standing still in the reeds at the lake.", Timestamp = "08/01/23 7:12:00", TaxonVernacularName = "Fiskehejre", DwcTaxonId = "MSTSNM:Arter:c28811f4-f785-ea11-aa77-501ac539d1ea" };
 
         // Act: Call ToDTO to get actual DTO to test
         var actualDTO = DTOConverter.ToDTO(o1);
@@ -89,6 +89,33 @@ public class DTOConverterTests
         var actualDTO = DTOConverter.ToDTO(p1);
 
         // Assert: That all fields in actual DTO matches expected fields
+        Assert.Equal(expectedDTO, actualDTO);
+    }
+
+    [Fact]
+    public void Proposal_ToDTO_Missing_VernacularName_Uses_Fallback()
+    {
+        // Arrange: Taxons, copied from DbInitializer
+        var tPelecaniformes = new Taxon() { TaxonId = 1, dwc_TaxonID = "MSTSNM:Arter:3e4e67e4-f785-ea11-aa77-501ac539d1ea", VernacularName = "Årefodede", Parent = null };
+        var tArdeidae = new Taxon() { TaxonId = 2, dwc_TaxonID = "MSTSNM:Arter:495067e4-f785-ea11-aa77-501ac539d1ea", VernacularName = "Hejrer", Parent = tPelecaniformes };
+        var tEgretta = new Taxon() { TaxonId = 12, dwc_TaxonID = "MSTSNM:Arter:25aaf9f3-f785-ea11-aa77-501ac539d1ea", VernacularName = null, Parent = tArdeidae };
+        var tArdea = new Taxon() { TaxonId = 8, dwc_TaxonID = "MSTSNM:Arter:7f9ef9f3-f785-ea11-aa77-501ac539d1ea", VernacularName = null, Parent = tArdeidae };
+
+        var a1 = new Author() { UserName = "Roger Histand", Email = "Roger+Histand@hotmail.com", Posts = new List<Post>() };
+        var a3 = new Author() { UserName = "Wendell Ballan", Email = "Wendell-Ballan@gmail.com", Posts = new List<Post>() };
+
+        // Arrange: Observation, copied from DbInitializer
+        var o3 = new Observation() { PostId = 3, Author = a3, Taxon = tArdea, Text = "Test", TimeStamp = DateTime.Parse("2023-08-02 06:45:00") };
+
+        // Arrange: Proposal, copied from DbInitializer
+        var p1 = new Proposal() { PostId = 21, Author = a1, Observation = o3, Taxon = tEgretta, Text = "Test2", TimeStamp = DateTime.Parse("2023-08-02 08:10:00") };
+
+        // Arrange: Create manual DTO to check against
+        var expectedDTO = new ReadProposalDTO { Id = 21, Username = "Roger Histand", Text = "Test2", Timestamp = "08/02/23 8:10:00", DwcTaxonId = "MSTSNM:Arter:25aaf9f3-f785-ea11-aa77-501ac539d1ea", TaxonName = "No vernacular name" };
+
+        // Act: Call ToDTO to get actual DTO to test
+        var actualDTO = DTOConverter.ToDTO(p1);
+
         Assert.Equal(expectedDTO, actualDTO);
     }
 }
