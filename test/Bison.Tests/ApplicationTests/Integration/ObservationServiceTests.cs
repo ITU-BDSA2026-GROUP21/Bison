@@ -30,7 +30,7 @@ public class ObservationServiceTests : IntegrationFixture
         Assert.That(author, Is.Not.Null);
 
         // Get test taxon and make sure it exists
-        var taxon = await taxonRepository.GetTaxonByDwcId("MSTSNM:Arter:c28811f4-f785-ea11-aa77-501ac539d1ea");
+        var taxon = await taxonRepository.GetTaxonByDwcId(greyHeronId);
         Assert.That(taxon, Is.Not.Null);
 
         // Act - Post the observation
@@ -74,7 +74,7 @@ public class ObservationServiceTests : IntegrationFixture
 
         // Act
         // Post a comment on the first observation using author2
-        var returnedCommentId = await observationService.PostComment("Comment Text", author2, returnedObservationId1);
+        await observationService.PostComment("Comment Text", author2, returnedObservationId1);
 
         // Create verification scope and get new verification service
         await using var verificationScope = CreateScope();
