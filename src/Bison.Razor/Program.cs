@@ -171,7 +171,7 @@ public class Program
                 // If it doesn't create it in this if-block
                 if (testUser == null)
                 {
-                    // Get Eduard's password secret, and attempt to create his user
+                    // Get Test's password secret, and attempt to create his user
                     var testPasswordString = "test1234";
                     var result = await userManager.CreateAsync(new Author { Email = testEmailString, UserName = "Test", EmailConfirmed = true }, testPasswordString);
 
