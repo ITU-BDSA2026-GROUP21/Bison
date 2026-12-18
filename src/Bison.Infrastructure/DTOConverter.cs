@@ -13,6 +13,7 @@ public static class DTOConverter
             Username = o.Author.UserName,
             Text = o.Text,
             Timestamp = DateTimeToString(o.TimeStamp),
+            DwcTaxonId = o.Taxon?.dwc_TaxonID,
             TaxonVernacularName = o.Taxon?.VernacularName,
             PicturePath = o.PicturePath,
             License = o.License

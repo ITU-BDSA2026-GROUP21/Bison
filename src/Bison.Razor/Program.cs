@@ -160,6 +160,29 @@ public class Program
                     }
                 }
             }
+            else
+            {
+                var userManager = scope.ServiceProvider.GetRequiredService<UserManager<Author>>();
+
+                // Get Test's email secret and check if his user exists
+                var testEmailString = "test@test.dk";
+                var testUser = await userManager.FindByEmailAsync(testEmailString);
+
+                // If it doesn't create it in this if-block
+                if (testUser == null)
+                {
+                    // Get Test's password secret, and attempt to create his user
+                    var testPasswordString = "test1234";
+                    var result = await userManager.CreateAsync(new Author { Email = testEmailString, UserName = "Test", EmailConfirmed = true }, testPasswordString);
+
+                    // If user creation failed, throw an exception.
+                    // TODO: Error logging and handling should be more explicit
+                    if (!result.Succeeded)
+                    {
+                        throw new Exception("Something went wrong when creating Test's user!");
+                    }
+                }
+            }
         }
 
         if (!app.Environment.IsEnvironment("Testing"))

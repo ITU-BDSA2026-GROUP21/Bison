@@ -273,4 +273,56 @@ public class FilterTests
         // Assert: Observation sequence contains expected element
         Assert.Equal(p2, filteredSequence.ElementAt(0));
     }
+
+    [Fact]
+    public void FilterBy_Interleaved_Matches_Preserves_Exact_Relative_Order() // A test to check if the order of filtered posts is the same as the given order, even if some elements are filtered out.
+    {
+        // Arrange: Taxons copied from DbInitializer
+        var tPelecaniformes = new Taxon() { TaxonId = 1, dwc_TaxonID = "MSTSNM:Arter:3e4e67e4-f785-ea11-aa77-501ac539d1ea", VernacularName = "Årefodede", Parent = null };
+        var tArdeidae = new Taxon() { TaxonId = 2, dwc_TaxonID = "MSTSNM:Arter:495067e4-f785-ea11-aa77-501ac539d1ea", VernacularName = "Hejrer", Parent = tPelecaniformes };
+        var tPhalacrocoracidae = new Taxon() { TaxonId = 5, dwc_TaxonID = "MSTSNM:Arter:2a5767e4-f785-ea11-aa77-501ac539d1ea", VernacularName = "Skarver", Parent = tPelecaniformes };
+        var tSulidae = new Taxon() { TaxonId = 6, dwc_TaxonID = "MSTSNM:Arter:5c5967e4-f785-ea11-aa77-501ac539d1ea", VernacularName = "Suler", Parent = tPelecaniformes };
+        var tThreskiornithidae = new Taxon() { TaxonId = 7, dwc_TaxonID = "MSTSNM:Arter:af5967e4-f785-ea11-aa77-501ac539d1ea", VernacularName = "Ibiser & skestorke", Parent = tPelecaniformes };
+        var tArdea = new Taxon() { TaxonId = 8, dwc_TaxonID = "MSTSNM:Arter:7f9ef9f3-f785-ea11-aa77-501ac539d1ea", VernacularName = null, Parent = tArdeidae };
+        var tBubulcus = new Taxon() { TaxonId = 11, dwc_TaxonID = "MSTSNM:Arter:74a1f9f3-f785-ea11-aa77-501ac539d1ea", VernacularName = null, Parent = tArdeidae };
+        var tPhalacrocorax = new Taxon() { TaxonId = 19, dwc_TaxonID = "MSTSNM:Arter:c5bdf9f3-f785-ea11-aa77-501ac539d1ea", VernacularName = null, Parent = tPhalacrocoracidae };
+        var tMorus = new Taxon() { TaxonId = 20, dwc_TaxonID = "MSTSNM:Arter:cb50a8dd-d411-4bc3-869b-ac2800d7e676", VernacularName = null, Parent = tSulidae };
+        var tPlatalea = new Taxon() { TaxonId = 23, dwc_TaxonID = "MSTSNM:Arter:33bff9f3-f785-ea11-aa77-501ac539d1ea", VernacularName = null, Parent = tThreskiornithidae };
+        var tArdeaAlba = new Taxon() { TaxonId = 25, dwc_TaxonID = "MSTSNM:Arter:c18811f4-f785-ea11-aa77-501ac539d1ea", VernacularName = "Sølvhejre", Parent = tArdea };
+        var tArdeaCinerea = new Taxon() { TaxonId = 26, dwc_TaxonID = "MSTSNM:Arter:c28811f4-f785-ea11-aa77-501ac539d1ea", VernacularName = "Fiskehejre", Parent = tArdea };
+        var tArdeaIbis = new Taxon() { TaxonId = 27, dwc_TaxonID = "MSTSNM:Arter:f69111f4-f785-ea11-aa77-501ac539d1ea", VernacularName = "Kohejre", Parent = tArdea };
+        var tArdeaPurpurea = new Taxon() { TaxonId = 28, dwc_TaxonID = "MSTSNM:Arter:c38811f4-f785-ea11-aa77-501ac539d1ea", VernacularName = "Purpurhejre", Parent = tArdea };
+        var tPhalacrocoraxCarbo = new Taxon() { TaxonId = 39, dwc_TaxonID = "MSTSNM:Arter:c5f52bf9-f785-ea11-aa77-501ac539d1ea", VernacularName = "Skarv", Parent = tPhalacrocorax };
+        var tMorusBassanus = new Taxon() { TaxonId = 40, dwc_TaxonID = "MSTSNM:Arter:dc60ddf8-f785-ea11-aa77-501ac539d1ea", VernacularName = "Sule", Parent = tMorus };
+        var tPlataleaLeucorodia = new Taxon() { TaxonId = 43, dwc_TaxonID = "MSTSNM:Arter:f3fa2bf9-f785-ea11-aa77-501ac539d1ea", VernacularName = "Skestork", Parent = tPlatalea };
+        var tPhalacrocoraxCarboSinensis = new Taxon() { TaxonId = 46, dwc_TaxonID = "MSTSNM:Arter:c4cdcafa-f785-ea11-aa77-501ac539d1ea", VernacularName = "Mellemskarv", Parent = tPhalacrocoraxCarbo };
+
+        // Arrange: Author copied from DbInitializer
+        var a1 = new Author() { UserName = "Roger Histand", Email = "Roger+Histand@hotmail.com", Posts = new List<Post>() };
+
+        // Arrange: Create observations
+        var o1 = new Observation { Author = a1, Text = "", Taxon = tPhalacrocoraxCarboSinensis }; // Should stay, and be first
+        var o2 = new Observation { Author = a1, Text = "", Taxon = tPlatalea }; // Should be filtered out
+        var o3 = new Observation { Author = a1, Text = "", Taxon = tPhalacrocoraxCarbo }; // Should stay, and be second
+        var o4 = new Observation { Author = a1, Text = "" }; // Should be filtered out
+        var o5 = new Observation { Author = a1, Text = "", Taxon = tPhalacrocorax }; // Should stay, and be third
+
+        // Arrange: Create observation sequence
+        ISequence<Observation> dafnySequence = Sequence<Observation>.FromElements(o1, o2, o3, o4, o5);
+
+        // Act: Filter
+        ISequence<Observation> filteredSequence = TaxonFilterWrapper.__default.FilterByWrapped(tPhalacrocorax, dafnySequence);
+
+        // Assert: Not equal to original sequence
+        Assert.NotEqual(dafnySequence, filteredSequence);
+
+        // Assert: Sequence size equal to expected size
+        int expectedSize = 3;
+        Assert.Equal(expectedSize, filteredSequence.Count);
+
+        // Assert: Observation sequence contains expected elements at expected places
+        Assert.Equal(o1, filteredSequence.ElementAt(0));
+        Assert.Equal(o3, filteredSequence.ElementAt(1));
+        Assert.Equal(o5, filteredSequence.ElementAt(2));
+    }
 }
