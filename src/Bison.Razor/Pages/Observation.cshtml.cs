@@ -99,7 +99,6 @@ public class ObservationModel : PageModel
         return RedirectToPage(new { id });
     }
 
-    //BUG/TODO: When posting a proposal without a taxon foreign key exception 
     async public Task<IActionResult> OnPostPostProposal(int id)
     {
         if (!ModelState.IsValid)
