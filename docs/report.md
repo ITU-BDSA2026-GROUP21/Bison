@@ -37,7 +37,7 @@ The domain model consists of six domain classes. The `Author` class inherits fro
 
 The abstract class `Post` contains the properties shared by `Observation`, `Comment`, and `Proposal`, such as `Text`, `TimeStamp`, and `Author`.
 
-An `Observation` represents a bird sighting and may include a photograph, a license, and a suggested taxonomic classification. Each `Observation` can receive multiple comments and proposals, each proposal specifying a taxonomic classification. The relationships between observations and their associated comments and proposals are modelled as compositions, as neither can exist independently of an `Observation`, and both are deleted when their parent `Observation` is deleted. Both observations and proposals support upvotes through many-to-many associations with authors.
+An `Observation` represents a bird sighting and may include a photograph, a license, and a suggested taxonomic classification. Each `Observation` can receive multiple comments and proposals, each proposal specifying a taxonomic classification. The relationships between observations and their associated comments and proposals are modelled as compositions, as neither can exist independently of an `Observation`, and both are deleted if their parent `Observation` is deleted. Both observations and proposals support upvotes through many-to-many associations with authors.
 
 The taxonomic hierarchy is represented through a recursive association on the `Taxon` class, allowing each `Taxon` to have at most one parent and zero or more children. This structure enables observations to be filtered on the public timeline by a `Taxon` and its descendants.
 
@@ -83,13 +83,13 @@ The diagram above represents a user viewing an observation. When a user opens th
 
 ![PostObservation](images/PostObservation.png)
 
-The diagram above represents a user posting an observation. The user is first presented with the public timeline containg all observations. From here they can choose taxon filtering to sort the timeline or they can post their own observation. If the user is not logged in they will be redirected to the login/register page where they can log in before being able to post an observation. When the user is logged in they post the observation by typing the observation and pressing share. They can also select a taxon and an image and a license, but this is optional.
+The diagram above represents a user posting an observation. The user is first presented with the public timeline containing all observations. From here they can choose taxon filtering to sort the timeline or they can post their own observation. If the user is not logged in they will be redirected to the login/register page where they can log in before being able to post an observation. When the user is logged in they post the observation by typing the observation and pressing share. They can also optionally select a taxon and an image, and must select a license if they uploaded an image.
 
 ### Delete account info
 
 ![AccountInfo](images/AccountInfo.png)
 
-Before a user can delete their account info they have to be registered as a user and be logged in. When a user is signed in they can acces their account information in the menu bar. The account information displays a users personal information (name and email) and a users observations, comments and proposals. It is also here a user can use the forget me function, which either deletes a users personal information but keeps their observations, proposals and comments under the name 'Deleted user' or deletes the users personal information and their observations, proposals and comments.
+Before a user can delete their account info they have to be registered as a user and be logged in. When a user is signed in they can access their account information in the menu bar. The account information displays a user's personal information (name and email) and a user's observations, comments and proposals. It is also here a user can use the forget me function, which either deletes a user's personal information but keeps their observations, proposals and comments under the name 'Deleted user' or deletes the user's personal information and their observations, proposals and comments.
 
 ### User activity diagram
 
@@ -103,7 +103,7 @@ The diagram above shows the organization of the different functionalities. If a 
 
 The sequence diagram illustrates the flow of messages and data through Bison when an unauthenticated user accesses the public timeline.
 
-An HTTP GET request to the root endpoint redirects the browser to `/obs`, where ASP.NET Core invokes `PublicModel.OnGetAsync()`. The available taxon filtering options are then retrieved through `TaxonFilterService` and `TaxonRepository`. The alt fragment shows the two possible plaths depending on whether the user has selected a taxon to filter by. If yes, the application fetches all observations from `Bison.db`, and then filters them through our Dafny-verified filtering algorithm. If no, the application fetches the correct page of observations directly. In both cases, the observations are converted into `ReadObservationDTO` objects using `DTOConverter`.
+An HTTP GET request to the root endpoint redirects the browser to `/obs`, where ASP.NET Core invokes `PublicModel.OnGetAsync()`. The available taxon filtering options are then retrieved through `TaxonFilterService` and `TaxonRepository`. The alt fragment shows the two possible paths depending on whether the user has selected a taxon to filter by. If yes, the application fetches all observations from `Bison.db`, and then filters them through our Dafny-verified filtering algorithm. If no, the application fetches the correct page of observations directly. In both cases, the observations are converted into `ReadObservationDTO` objects using `DTOConverter`.
 
 The corresponding observation count is also retrieved to determine the total number of pages. Finally, Razor Pages renders the public timeline and returns the HTML to the browser in an HTTP 200 OK response.
 
@@ -177,7 +177,7 @@ The diagram above shows our process from issue to merge. New issues are automati
 
 ## How to make Bison work locally
 
-The following steps describe how to build and run Bison locally from a fresh clone of the repository. All commands use Bash syntax, and may differ slightly depending on your terminal.
+The following steps describe how to build and run Bison locally from a fresh clone of the repository. All commands use Bash syntax, and may differ slightly depending on your OS/terminal.
 
 1. **Install the prerequisites.** Ensure that the .NET 8 SDK and the Z3 theorem prover are installed and available on your PATH.
 2. **Obtain the source code.** Clone the repository using Git, or download and extract it as a ZIP file. Navigate to the repository's root directory.
@@ -239,7 +239,7 @@ The following steps describe how to build and run Bison locally from a fresh clo
 
 ## How to run test suite locally
 
-The following steps describe how to execute Bison's automated test suite locally. Steps 1-4 of the previous section have to be completed as well. Steps 5 and later of the previous section are not necessary to run tests. All commands are executed from the repository root.
+The following steps describe how to execute Bison's automated test suite locally. Here we assume you have completed the necessary steps from the previous section to run the application. All commands are executed from the repository root.
 
 1. **Install PowerShell 7.** Ensure that PowerShell 7 is installed and available on your PATH, as it is required to execute the Playwright installation script.
 2. **Build the solution.** This also generates the Playwright installation script required to run E2E tests.
@@ -298,10 +298,10 @@ Photographs uploaded to the deployed version of the application by users, are li
 During the project, we strived to use LLMs as little as possible. Whenever a feature had to be implemented, we always attempted to fully implement it ourselves first. If any issues then arose due to either lacking knowledge of a library, or in case of bugs we could not find a solution to ourselves, we asked LLMs to take a look at the snippet we had issues with, and give feedback, so we could resolve them ourselves.
 
 **How we validated the suggestions:**
-We validated the LLM's responses by being critical towards the answers it gave and by using it as a last resort so we already had a good idea of what a possible solution or bugfix would look like. We also made sure to prompt it specifically not to give us the answer but instead to give us feedback and guide us in the right direction, so we were less dependent on the LLM.
+We validated the LLMs responses by being critical towards the answers it gave and by using it as a last resort so we already had a good idea of what a possible solution or bugfix would look like. We also made sure to prompt it specifically not to give us the answer but instead to give us feedback and guide us in the right direction, so we were less dependent on the LLM.
 
 **How helpful responses were:**
-The quality of the responses varied since the LLM's didn't have access to the context of the project and were mostly only given access to small code snippets and not the entire codebase. This also contributed to us taking a critical stance on the responses, since it was often missing context. But for the most part the responses contained useful information we could use or draw inspiraiton from.
+The quality of the responses varied since the LLMs didn't have access to the context of the project and were mostly only given access to small code snippets and not the entire codebase. This also contributed to us taking a critical stance on the responses, since it was often missing context. But for the most part the responses contained useful information we could use or draw inspiraiton from.
 
 **Impact on productivity:**
-We know using LLM's is a quick way to take the easy way out and we would rather try and resolve problems ourselves so we could learn from solving them, since we believe the learning outcome from solving it on your own is bigger. Therefore consulting LLM's was always a last resort, but sometimes when TA's weren't avaliable or if we had been stuck for a long time we would use LLM's to progress.
+We know using LLMs is a quick solution to take the easy way out and we would rather try to resolve problems ourselves so we could learn from solving them, since we believe the learning outcome from solving it on your own is bigger. Therefore consulting LLMs was always a last resort, but sometimes when TA's weren't avaliable or if we had been stuck for a long time we would use LLMs to progress.
