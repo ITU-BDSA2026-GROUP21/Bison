@@ -84,7 +84,11 @@ public class ObservationModel : PageModel
             throw new Exception("The comment is missing an observation");
         }
 
-        Author author = await _userManager.GetUserAsync(User);
+        Author? author = await _userManager.GetUserAsync(User);
+        if (author == null)
+        {
+            return Challenge(); // sends the user to the login page
+        }
 
         // 2. Access the submitted form values
         string description = Input.CommentText;
@@ -95,7 +99,6 @@ public class ObservationModel : PageModel
         return RedirectToPage(new { id });
     }
 
-    //BUG/TODO: When posting a proposal without a taxon foreign key exception 
     async public Task<IActionResult> OnPostPostProposal(int id)
     {
         if (!ModelState.IsValid)
@@ -103,17 +106,6 @@ public class ObservationModel : PageModel
             TaxonDropdownOptions = await _taxonFilterService.GetTaxonDropdownOptions();
             return RedirectToPage(new { id });
         }
-
-        //Maybe not necessary
-        /*if (id == null)
-        {
-            ModelState.AddModelError("Input.TaxonId", "Choose a taxon for your proposal.");
-        }
-
-        if (id == null)
-        {
-            throw new Exception("The proposal is missing an observation");
-        }*/
 
         string? taxonId = null;
 
@@ -127,7 +119,11 @@ public class ObservationModel : PageModel
             return RedirectToPage(new { id });
         }
 
-        Author author = await _userManager.GetUserAsync(User);
+        Author? author = await _userManager.GetUserAsync(User);
+        if (author == null)
+        {
+            return Challenge(); // sends the user to the login page
+        }
 
         string description = Input.ProposalText;
 
@@ -139,6 +135,10 @@ public class ObservationModel : PageModel
     async public Task<IActionResult> OnPostUpvoteObservationAsync(int id)
     {
         Author? author = await _userManager.GetUserAsync(User);
+        if (author == null)
+        {
+            return Challenge(); // sends the user to the login page
+        }
 
         bool hasUpvoted = await _observationService.HasAuthorUpvotedObservation(author, id);
 
@@ -157,7 +157,11 @@ public class ObservationModel : PageModel
 
     async public Task<IActionResult> OnPostUpvoteProposalAsync(int id, int proposalId)
     {
-        Author author = await _userManager.GetUserAsync(User);
+        Author? author = await _userManager.GetUserAsync(User);
+        if (author == null)
+        {
+            return Challenge(); // sends the user to the login page
+        }
 
         bool hasUpvoted = await _observationService.HasAuthorUpvotedProposal(author, proposalId);
 

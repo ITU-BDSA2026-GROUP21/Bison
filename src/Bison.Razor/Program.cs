@@ -32,7 +32,7 @@ public class Program
         // so we can keep data permanently in a predictable directory on the server.
         // If running locally on our machine, it will just follow the DefaultConnection value from appsettings.json,
         // which will create it in the directory where the application is running.
-        // TODO: Change this so it's primarily handled in appsettings.json!
+        // This could probably be handled in appsettings.json to reduce complexity of this class.
         if (builder.Environment.IsProduction() && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WEBSITE_SITE_NAME")))
         {
             var dbDirectory = "/home/data";
@@ -74,7 +74,7 @@ public class Program
             options.User.RequireUniqueEmail = true;
         }).AddEntityFrameworkStores<BisonDBContext>();
 
-        if (!builder.Environment.IsEnvironment("Testing")) // TODO: If we decide to test github logins, this if-statement should be removed.
+        if (!builder.Environment.IsEnvironment("Testing"))
         {
             builder.Services.AddAuthentication()
                 .AddGitHub(options =>
@@ -121,8 +121,6 @@ public class Program
 
             // The rest of the scope is for creating Eduard and Debasmita's users, if they don't already exist in the database.
             // Not done during testing.
-            // TODO: Should maybe be extracted to somewhere else, maybe the DbInitializer
-            // BUG: If secrets aren't set properly, will throw an ArgumentNullException
             if (!app.Environment.IsEnvironment("Testing"))
             {
                 var userManager = scope.ServiceProvider.GetRequiredService<UserManager<Author>>();
@@ -139,7 +137,6 @@ public class Program
                     var result = await userManager.CreateAsync(new Author { Email = eduardEmailString, UserName = "Eduard", EmailConfirmed = true }, eduardPasswordString);
 
                     // If user creation failed, throw an exception.
-                    // TODO: Error logging and handling should be more explicit
                     if (!result.Succeeded)
                     {
                         throw new Exception("Something went wrong when creating Eduard's user!");

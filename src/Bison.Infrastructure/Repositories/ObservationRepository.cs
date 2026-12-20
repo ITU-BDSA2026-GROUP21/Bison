@@ -339,7 +339,6 @@ public class ObservationRepository : IObservationRepository
             return false;
         }
 
-        // TODO: Check if this actually works, manually
         upVoters.Add(author);
 
         await _dbContext.SaveChangesAsync();
@@ -355,7 +354,6 @@ public class ObservationRepository : IObservationRepository
             return false;
         }
 
-        // TODO: Check if this actually works, manually
         upVoters.Add(author);
 
         await _dbContext.SaveChangesAsync();
@@ -372,7 +370,6 @@ public class ObservationRepository : IObservationRepository
             return false;
         }
 
-        // TODO: Check if this actually works, manually
         upVoters.Remove(author);
 
         await _dbContext.SaveChangesAsync();
@@ -388,7 +385,6 @@ public class ObservationRepository : IObservationRepository
             return false;
         }
 
-        // TODO: Check if this actually works, manually
         upVoters.Remove(author);
 
         await _dbContext.SaveChangesAsync();
