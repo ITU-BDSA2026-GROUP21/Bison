@@ -13,9 +13,11 @@ toc-title: Table of Contents
 toc-depth: 2
 classoption:
   - titlepage
+papersize: a4
 header-includes:
   - \usepackage{pdflscape}
   - \usepackage{graphicx}
+  - \usepackage{geometry}
 ---
 
 # Introduction
@@ -30,7 +32,7 @@ This report covers Group 21's Bison application's functionality, structure, sequ
 
 ## Domain model
 
-![image](images/DomainModel.png)
+![image](images/DomainModel.svg)
 
 The domain model consists of six domain classes. The `Author` class inherits from `IdentityUser`, integrating ASP.NET Core Identity into the domain model to support user authentication and account management.
 
@@ -42,7 +44,7 @@ The taxonomic hierarchy is represented through a recursive association on the `T
 
 ## Architecture - In the small
 
-![Architecture - In the small](images/Architecture%20-%20In%20the%20small.png)
+![Architecture - In the small](images/Architecture_In_the_small.svg)
 
 The structure of the application follows the Onion Architecture, starting with the inner-most components, `Bison.Core` in the domain layer, followed by `Bison.Infrastructure`, ending with `Bison.Razor` in the outer-most layer.
 
@@ -58,7 +60,7 @@ Separately from the layered structure of the application are the tests, includin
 
 ## Architecture of deployed application
 
-![DeploymentDiagram](images/DeploymentDiagram.png)
+![DeploymentDiagram](images/DeploymentDiagram.svg)
 
 Bison follows a client-server architecture, with a web browser acting as the client and the server-side application hosted on Azure App Service running Linux. Communication between the client and the server takes place over HTTPS.
 
@@ -74,31 +76,31 @@ The following diagrams represent different user scenarios.
 
 ### View observations
 
-![ViewObservation](images/ViewObservation.png)
+![ViewObservation](images/ViewObservation.svg)
 
 The diagram above represents a user viewing an observation. When a user opens the page they will be presented with the public timeline, which is a list of all observations. From here they can click on an individual observation to see the comments, proposals and community consensus (our own feature) linked to it. If they are logged in they can post their own comments and proposals and upvote the observation and other proposals to influence the community consensus.
 
 ### Post observation
 
-![PostObservation](images/PostObservation.png)
+![PostObservation](images/PostObservation.svg)
 
 The diagram above represents a user posting an observation. The user is first presented with the public timeline containing all observations. From here they can choose taxon filtering to sort the timeline or they can post their own observation. If the user is not logged in they will be redirected to the login/register page where they can log in before being able to post an observation. When the user is logged in they post the observation by typing the observation and pressing share. They can also optionally select a taxon and an image, and must select a license if they uploaded an image.
 
 ### Delete account info
 
-![AccountInfo](images/AccountInfo.png)
+![AccountInfo](images/AccountInfo.svg)
 
 Before a user can delete their account info they have to be registered as a user and be logged in. When a user is signed in they can access their account information in the menu bar. The account information displays a user's personal information (name and email) and a user's observations, comments and proposals. It is also here a user can use the forget me function, which either deletes a user's personal information but keeps their observations, proposals and comments under the name 'Deleted user' or deletes the user's personal information and their observations, proposals and comments.
 
 ### User activity diagram
 
-![UserActivityDiagram](images/UserActivityDiagram.png)
+![UserActivityDiagram](images/UserActivityDiagram.svg)
 
 The diagram above shows the organization of the different functionalities. If a user is not logged in they can only access the public timeline, the login and the register page. A user can register themselves using GitHub or by creating an account with a name, email and password. When a user has registered they have to login using their newly created account before being able to access the functionalities that require being logged in.
 
 ## Sequence of functionality/calls through Bison
 
-![SequenceDiagram](images/SequenceDiagram.png)
+![SequenceDiagram](images/SequenceDiagram.svg)
 
 The sequence diagram illustrates the flow of messages and data through Bison when an unauthenticated user accesses the public timeline.
 
@@ -146,7 +148,7 @@ We did not implement automated tests alongside the feature. Consequently, succes
 
 ## Build, test, release, and deployment
 
-![Build_Test_Deploy_Releasse](images/Build_Test_Deploy_Releasse.png)
+![Build_Test_Deploy_Releasse](images/Build_Test_Deploy_Releasse.svg)
 
 Bison is built, tested, deployed and released using automated GitHub workflows, which are shown in the diagrams above. We have three workflows that uphold the quality and deployment of the Bison application.
 
@@ -170,7 +172,7 @@ All planned features are implemented, but we are aware of the following issues o
 
 **From issue to merge**
 
-![image](images/Teamwork.png)
+![image](images/Teamwork.svg)
 
 The diagram above shows our process from issue to merge. New issues are automatically placed in Todo and labelled for triage. The developer works on a feature branch and opens a pull request, which triggers our build and test workflow. Failed tests or requested changes from the reviewer send the process back to development. Once approved, it is merged into main, which deploys the application to Azure and moves the issue to Done.
 
