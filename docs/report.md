@@ -14,10 +14,8 @@ toc-depth: 2
 classoption:
   - titlepage
 papersize: a4
-header-includes:
-  - \usepackage{pdflscape}
-  - \usepackage{graphicx}
-  - \usepackage{geometry}
+geometry: margin=2.5cm
+fontsize: 11pt
 ---
 
 # Introduction
