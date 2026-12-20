@@ -16,7 +16,6 @@ classoption:
 header-includes:
   - \usepackage{pdflscape}
   - \usepackage{graphicx}
-  - \usepackage{capt-of}
 ---
 
 # Introduction
