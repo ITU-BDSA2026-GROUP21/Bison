@@ -38,6 +38,19 @@ public class Program
             var dbDirectory = "/home/data";
             imageDirectoryString = "/home/data/uploads";
 
+            // TEMPORARY: Delete database and uploaded images to reset the database.
+            // TODO: DELETE THIS SECTION AFTER NEXT PUSH AND REPUSH
+            var dbPath = Path.Combine(dbDirectory, "Bison.db");
+
+            File.Delete(dbPath);
+            File.Delete(dbPath + "-wal");
+            File.Delete(dbPath + "-shm");
+
+            if (Directory.Exists(imageDirectoryString))
+            {
+                Directory.Delete(imageDirectoryString, recursive: true);
+            }
+
             Directory.CreateDirectory(dbDirectory);
 
             connectionString = $"Data Source={Path.Combine(dbDirectory, "Bison.db")}";
