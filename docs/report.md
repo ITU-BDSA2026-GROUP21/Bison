@@ -45,7 +45,7 @@ The taxonomic hierarchy is represented through a recursive association on the `T
 
 ![Architecture - In the small](images/Architecture%20-%20In%20the%20small.png)
 
-The structure of the application follows the Onion Architecture, starting with the inner-most components, the Bison.Core in the domain layer, followed by Bison.Infrastructure, ending with Bison.Razor in the outer-most layer.
+The structure of the application follows the Onion Architecture, starting with the inner-most components, `Bison.Core` in the domain layer, followed by `Bison.Infrastructure`, ending with `Bison.Razor` in the outer-most layer.
 
 `Bison.Core` is the very center piece of the application. It holds the `Models`, `DTOs`, Database Context, and generally manages `Migrations` as well. With every model's core principles and contents determined and defined - be it an `Observation`, an `Author`, etc. - within the very core of the application, it is ensured that every other layer agrees upon using those exact models.
 
