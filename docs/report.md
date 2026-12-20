@@ -45,7 +45,7 @@ The taxonomic hierarchy is represented through a recursive association on the `T
 
 ## Architecture - In the small
 
-![Onion Architecture](images/Architecture_In_the_small.svg)
+![Onion Architecture (Zoom in to improve resolution)](images/Architecture_In_the_small.svg)
 
 The structure of the application follows the Onion Architecture, starting with the inner-most components, `Bison.Core` in the domain layer, followed by `Bison.Infrastructure`, ending with `Bison.Razor` in the outer-most layer.
 
@@ -101,7 +101,7 @@ The diagram above shows the organization of the different functionalities. If a 
 
 ## Sequence of functionality/calls through Bison
 
-![Sequence Diagram](images/SequenceDiagram.svg)
+![Sequence Diagram (Zoom in to improve resolution)](images/SequenceDiagram.svg)
 
 The sequence diagram illustrates the flow of messages and data through Bison when an unauthenticated user accesses the public timeline.
 
